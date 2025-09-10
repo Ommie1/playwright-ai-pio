@@ -1,0 +1,22 @@
+{
+  "name": "playwright-ai-pio",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {},
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Ommie1/playwright-ai-pio.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Ommie1/playwright-ai-pio/issues"
+  },
+  "homepage": "https://github.com/Ommie1/playwright-ai-pio#readme",
+  "devDependencies": {
+    "@playwright/test": "^1.55.0",
+    "@types/node": "^24.3.1"
+  }
+}
