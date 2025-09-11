@@ -1,7 +1,7 @@
 const { test, expect } = require("@playwright/test");
 const message = require("../data/message.json");
 
-// 🔹 Reusable helper to send a message
+// Reusable helper to send a message
 async function sendMessage(page, message) {
   const input = page.locator('[data-slot="input"]');
   const sendBtn = page.locator('[data-slot="button"]');

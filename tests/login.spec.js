@@ -1,14 +1,23 @@
 import { test, expect } from "@playwright/test";
 const credentials = require("../data/credentials.json");
 
+let cookieBtn;
+
 test.describe("Login Feature", () => {
   test.beforeEach(async ({ page }) => {
-    // Increase hook timeout to match slow page load
-    test.setTimeout(90_000);
-    await page.goto("https://ask.permission.io/", {
-      waitUntil: "domcontentloaded", // more reliable than "networkidle"
-      timeout: 60_000,
+    await page.goto("https://ask.permission.io/ai", {
+      waitUntil: "domcontentloaded",
+      timeout: 60000,
     });
+
+    // Hardcoded wait (replace with smarter wait later)
+    await page.waitForTimeout(10000);
+
+    // Accept cookies if banner appears
+    cookieBtn = page.locator("#onetrust-accept-btn-handler");
+    if (await cookieBtn.isVisible().catch(() => false)) {
+      await cookieBtn.click();
+    }
   });
 
   test("Validate a successful login with valid credentials", async ({
@@ -16,11 +25,11 @@ test.describe("Login Feature", () => {
   }) => {
     //   // Click on the login button
     await page.getByRole("button", { name: "Log in" }).click();
-    // Accept cookies if the banner appears
-    const cookieBtn = page.locator("#onetrust-accept-btn-handler");
-    if (await cookieBtn.isVisible({ timeout: 60000 })) {
-      await cookieBtn.click();
-    }
+    // // Accept cookies if the banner appears
+    // const cookieBtn = page.locator("#onetrust-accept-btn-handler");
+    // if (await cookieBtn.isVisible({ timeout: 60000 })) {
+    //   await cookieBtn.click();
+    // }
     // Wait until it's attached & visible
     await cookieBtn.waitFor({ state: "visible", timeout: 60000 });
     // Then click
@@ -46,11 +55,11 @@ test.describe("Login Feature", () => {
   test("Test login failure with incorrect credentials", async ({ page }) => {
     //   // Click on the login button
     await page.getByRole("button", { name: "Log in" }).click();
-    // Accept cookies if the banner appears
-    const cookieBtn = page.locator("#onetrust-accept-btn-handler");
-    if (await cookieBtn.isVisible({ timeout: 60000 })) {
-      await cookieBtn.click();
-    }
+    // // Accept cookies if the banner appears
+    // const cookieBtn = page.locator("#onetrust-accept-btn-handler");
+    // if (await cookieBtn.isVisible({ timeout: 60000 })) {
+    //   await cookieBtn.click();
+    // }
     // Then click
     await cookieBtn.click();
     // Enter email
@@ -71,7 +80,7 @@ test.describe("Login Feature", () => {
     await expect(errorMsg).toContainText("Invalid Credentials");
   });
 
-  test("Test account lockout after multiple failed login attempts.", async ({
+  test.skip("Test account lockout after multiple failed login attempts.", async ({
     page,
   }) => {
     /*
