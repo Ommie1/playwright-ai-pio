@@ -33,15 +33,10 @@ test.describe("Login Feature", () => {
       .fill(credentials.validUser.password);
     // Click on the submit button
     await page.locator('[type="submit"]').click();
-    // Detect if reCAPTCHA iframe is present
-    const captchaFrame = page
-      .frameLocator('iframe[name="c-84az5si5m0bc"]')
-      .locator("body"); // or any element inside the frame
 
-    if (await captchaFrame.isVisible({ timeout: 5000 }).catch(() => false)) {
-      console.log("CAPTCHA detected, please solve manually...");
-      await page.pause();
-    }
+    // Manual CAPTCHA handling
+    await page.pause(); // pauses browser so you can solve manually
+
     // Wait for the welcome text after successful login
     await expect(page.getByText("Welcome to Permission")).toBeVisible({
       timeout: 60000,
@@ -53,7 +48,7 @@ test.describe("Login Feature", () => {
     await page.getByRole("button", { name: "Log in" }).click();
     // Accept cookies if the banner appears
     const cookieBtn = page.locator("#onetrust-accept-btn-handler");
-    if (await cookieBtn.isVisible({ timeout: 5000 })) {
+    if (await cookieBtn.isVisible({ timeout: 60000 })) {
       await cookieBtn.click();
     }
     // Then click
@@ -66,19 +61,25 @@ test.describe("Login Feature", () => {
       .fill(credentials.invalidUser.password);
     // Click on the submit button
     await page.locator('[type="submit"]').click();
-    // Detect if reCAPTCHA iframe is present
-    const captchaFrame = page
-      .frameLocator('iframe[name="c-84az5si5m0bc"]')
-      .locator("body"); // or any element inside the frame
 
-    if (await captchaFrame.isVisible({ timeout: 5000 }).catch(() => false)) {
-      console.log("CAPTCHA detected, please solve manually...");
-      await page.pause();
-    }
+    // Manual CAPTCHA handling
+    await page.pause(); // pauses browser so you can solve manually
+
     // Wait until error message is visible and validate text
     const errorMsg = page.getByRole("status");
     await expect(errorMsg).toBeVisible({ timeout: 600000 });
     await expect(errorMsg).toContainText("Invalid Credentials");
+  });
+
+  test("Test account lockout after multiple failed login attempts.", async ({
+    page,
+  }) => {
+    /*
+  Unable to verify multiple failed attempts due to CAPTCHA.
+  Manual testing required. Alternatively, we may need to
+  remove CAPTCHA in the dev/staging environment to
+  automate this test.
+*/
   });
 
   test.afterEach(async ({ page }) => {
